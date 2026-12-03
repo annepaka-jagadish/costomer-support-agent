@@ -1,13 +1,21 @@
-name: ci
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 jobs:
   backend:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql+asyncpg://support:support@localhost:5432/support
     steps:
       - uses: actions/checkout@v4
+
       - uses: astral-sh/setup-uv@v3
+        with:
+          version: "0.5.x"          # match your local `uv --version`
+          python-version: "3.12"
+
       - run: cd backend && uv sync --frozen
       - run: cd backend && uv run ruff check .
       - run: cd backend && uv run pytest -q
-      - run: cd backend && uv run pytest tests/unit -q
